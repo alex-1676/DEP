@@ -1,0 +1,93 @@
+name: DEP notion 권한 모델 테스트
+model_file: ./model.fga
+
+tuples:
+  - user: "user:*"
+    relation: viewer
+    object: page:team-doc
+
+  - user: user:test1
+    relation: owner
+    object: page:my-note
+  - user: user:test1
+    relation: owner
+    object: page:my-note-child
+  - user: page:my-note
+    relation: parent
+    object: page:my-note-child
+
+  - user: user:test1
+    relation: owner
+    object: page:plan
+  - user: user:test1
+    relation: owner
+    object: page:plan-child
+  - user: page:plan
+    relation: parent
+    object: page:plan-child
+  - user: user:test2
+    relation: shared_viewer
+    object: page:plan
+
+tests:
+  - name: 팀스페이스 페이지는 전원 보기
+    check:
+      - user: user:test2
+        object: page:team-doc
+        assertions:
+          viewer: true
+          granted: false
+      - user: user:test3
+        object: page:team-doc
+        assertions:
+          viewer: true
+
+  - name: 개인 페이지는 작성자만
+    check:
+      - user: user:test1
+        object: page:my-note-child
+        assertions:
+          viewer: true
+          granted: true
+      - user: user:test2
+        object: page:my-note
+        assertions:
+          viewer: false
+      - user: user:test2
+        object: page:my-note-child
+        assertions:
+          viewer: false
+
+  - name: 공유받으면 하위 페이지까지 보기
+    check:
+      - user: user:test2
+        object: page:plan
+        assertions:
+          viewer: true
+          granted: true
+      - user: user:test2
+        object: page:plan-child
+        assertions:
+          viewer: true
+          granted: true
+      - user: user:test3
+        object: page:plan-child
+        assertions:
+          viewer: false
+
+  - name: 검색용 목록은 개인·공유 페이지만
+    list_objects:
+      - user: user:test2
+        type: page
+        assertions:
+          granted:
+            - page:plan
+            - page:plan-child
+      - user: user:test1
+        type: page
+        assertions:
+          granted:
+            - page:my-note
+            - page:my-note-child
+            - page:plan
+            - page:plan-child

@@ -1,0 +1,22 @@
+realm: dep
+users:
+  - username: test1
+    email: test1@dep.local
+    emailVerified: true
+    firstName: 일
+    lastName: 테스트
+    enabled: true
+    credentials:
+      - type: password
+        value: imsi00
+        temporary: false
+  - username: test2
+    email: test2@dep.local
+    emailVerified: true
+    firstName: 이
+    lastName: 테스트
+    enabled: true
+    credentials:
+      - type: password
+        value: imsi00
+        temporary: false

@@ -1,0 +1,142 @@
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18   # PostgreSQL 18 + pgvector (insight_db 벡터 검색)
+    #TODO(운영): 123 서버 max_slot_wal_keep_size 결정
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_slot_wal_keep_size=2GB"] 
+    restart: unless-stopped               # Docker Desktop이 켜지면 자동으로 켜짐
+    environment:
+      POSTGRES_USER: admin                # 관리자 계정 (DBeaver에서 전체를 볼 때 사용)
+      POSTGRES_PASSWORD: imsi00
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro   # 처음 만들 때 실행할 SQL 폴더
+  
+  
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: imsi00
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: imsi00
+      KC_HTTP_PORT: 8180
+      KC_HOSTNAME: http://localhost:8180
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8180:8180"
+    depends_on:
+      - postgres
+
+  keycloak-config:
+    image: adorsys/keycloak-config-cli:6.6.0-26.8.1
+    restart: "no"
+    environment:
+      KEYCLOAK_URL: http://keycloak:8180
+      KEYCLOAK_USER: admin
+      KEYCLOAK_PASSWORD: imsi00
+      KEYCLOAK_AVAILABILITYCHECK_ENABLED: "true"
+      KEYCLOAK_AVAILABILITYCHECK_TIMEOUT: 120s
+      IMPORT_FILES_LOCATIONS: /config/*
+      IMPORT_VARSUBSTITUTION_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm/dep.yaml:/config/1-dep.yaml:ro
+      - ./keycloak/realm-local/dep-test-users.yaml:/config/2-dep-test-users.yaml:ro
+    depends_on:
+      - keycloak
+
+  
+  openfga-migrate:
+    image: openfga/openfga:v1.23.1
+    restart: "no"
+    command: migrate
+    environment:
+      OPENFGA_DATASTORE_ENGINE: postgres
+      OPENFGA_DATASTORE_URI: postgres://openfga:imsi00@postgres:5432/openfga_db?sslmode=disable
+    depends_on:
+      - postgres
+
+  openfga:
+    image: openfga/openfga:v1.23.1
+    restart: unless-stopped
+    command: run
+    environment:
+      OPENFGA_DATASTORE_ENGINE: postgres
+      OPENFGA_DATASTORE_URI: postgres://openfga:imsi00@postgres:5432/openfga_db?sslmode=disable
+      
+    ports:
+      - "8080:8080"
+      - "8081:8081"  
+    depends_on:
+      openfga-migrate:
+        condition: service_completed_successfully
+
+  
+  kafka:
+    image: apache/kafka:4.4.0
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: "_2_4RRk6RNCCAZRWOvdLfQ"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    ports:
+      - "9094:9094"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+
+  kafka-connect:
+    image: quay.io/debezium/connect:3.7.1.Final
+    restart: unless-stopped
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: dep-connect
+      CONFIG_STORAGE_TOPIC: connect-configs
+      OFFSET_STORAGE_TOPIC: connect-offsets
+      STATUS_STORAGE_TOPIC: connect-status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      DEBEZIUM_DOCS_PASSWORD: imsi00
+    ports:
+      - "8083:8083"
+    depends_on:
+      - kafka
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/connectors"]
+      interval: 5s
+      retries: 30
+
+  kafka-connect-config:
+    image: curlimages/curl:8.17.0
+    restart: "no"
+    volumes:
+      - ./debezium/docs-connector.json:/config/docs-connector.json:ro
+    command: ["-fsS", "-X", "PUT", "-H", "Content-Type: application/json",
+              "--data", "@/config/docs-connector.json",
+              "http://kafka-connect:8083/connectors/docs-cdc/config"]
+    depends_on:
+      kafka-connect:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  kafkadata:

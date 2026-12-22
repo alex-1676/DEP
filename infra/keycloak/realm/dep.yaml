@@ -1,0 +1,72 @@
+realm: dep
+enabled: true
+
+registrationAllowed: false
+resetPasswordAllowed: false
+loginWithEmailAllowed: true
+duplicateEmailsAllowed: false
+
+internationalizationEnabled: true
+supportedLocales: [ko, en]
+defaultLocale: ko
+
+sslRequired: external
+accessTokenLifespan: 300
+ssoSessionIdleTimeout: 1800
+ssoSessionMaxLifespan: 36000
+revokeRefreshToken: true
+refreshTokenMaxReuse: 0
+
+clients:
+  - clientId: dep-web
+    name: DEP 웹
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    implicitFlowEnabled: false
+    serviceAccountsEnabled: false
+    rootUrl: $(env:DEP_WEB_URL:-http://localhost:5173)
+    baseUrl: $(env:DEP_WEB_URL:-http://localhost:5173)
+    redirectUris:
+      - $(env:DEP_WEB_URL:-http://localhost:5173)/auth/callback
+    webOrigins:
+      - $(env:DEP_WEB_URL:-http://localhost:5173)
+    defaultClientScopes:
+      - acr
+      - basic
+      - email
+      - profile
+      - roles
+      - web-origins
+      - notion-api
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: $(env:DEP_WEB_URL:-http://localhost:5173)
+      standard.token.exchange.enabled: "false"
+
+  - clientId: notion
+    name: notion 서비스 (API)
+    enabled: true
+    publicClient: false
+    standardFlowEnabled: false
+    directAccessGrantsEnabled: false
+    implicitFlowEnabled: false
+    serviceAccountsEnabled: false
+      
+clientScopes:
+  - name: notion-api
+    protocol: openid-connect
+    attributes:
+      include.in.token.scope: "false"
+      display.on.consent.screen: "false"
+    protocolMappers:
+      - name: notion-audience
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        config:
+          included.client.audience: notion
+          access.token.claim: "true"
+          id.token.claim: "false"
+          introspection.token.claim: "true"

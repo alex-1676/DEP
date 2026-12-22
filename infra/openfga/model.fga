@@ -1,0 +1,12 @@
+model
+  schema 1.1
+
+type user
+
+type page
+  relations
+    define parent: [page]
+    define owner: [user]
+    define shared_viewer: [user]
+    define granted: owner or shared_viewer or granted from parent
+    define viewer: [user:*] or granted

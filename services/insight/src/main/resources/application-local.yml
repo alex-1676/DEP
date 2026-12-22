@@ -1,0 +1,18 @@
+# 로컬 개발 값 (infra/compose.yaml의 로컬 컨테이너 기준)
+# local 프로필에서 application.yml의 같은 항목을 덮어씀
+# 123 서버에서는 이 파일을 쓰지 않고, 서버에만 둔 .env의 값이 application.yml의 ${...}에 들어감
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:55432/insight_db
+    username: insight
+    password: imsi00
+  kafka:
+    bootstrap-servers: localhost:9094
+
+openfga:
+  api-url: http://localhost:8080
+  store-id: 01MA0TRXE8A05592QRN27FMK7A
+  model-id: 01MA0TRXEVKSDA2D34SHQAX4JQ
+
+embedding:
+  base-url: http://192.168.3.123:8001

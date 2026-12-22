@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: insight
+  profiles:
+    default: local          # 프로필을 따로 안 정하면 local (application-local.yml을 함께 읽음)
+
+  datasource:
+    url: ${INSIGHT_DB_URL}
+    username: ${INSIGHT_DB_USER}
+    password: ${INSIGHT_DB_PASSWORD}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
+server:
+  port: 8090
+
+openfga:
+  api-url: ${OPENFGA_API_URL}
+  store-id: ${OPENFGA_STORE_ID}
+  model-id: ${OPENFGA_MODEL_ID}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# TODO(게이트웨이): 지금 123 서버 vLLM 직접 / 추후 LLM 게이트웨이 주소로 교체 (API 형식 같음, 설정만 바뀜)
+embedding:
+  base-url: ${EMBEDDING_BASE_URL}
+  model: ${EMBEDDING_MODEL:kure-v1}

@@ -1,0 +1,31 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "plugin.name": "pgoutput",
+
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "debezium",
+  "database.password": "${env:DEBEZIUM_DOCS_PASSWORD}",
+  "database.dbname": "docs_db",
+
+  "topic.prefix": "notion",
+  "slot.name": "debezium_docs",
+  "publication.name": "dep_cdc",
+  "publication.autocreate.mode": "disabled",
+  "table.include.list": "public.page,public.page_share,public.teamspace_member,public.page_markdown,public.cdc_heartbeat",
+  "snapshot.mode": "initial",
+
+  "heartbeat.interval.ms": "10000",
+  "heartbeat.action.query": "INSERT INTO public.cdc_heartbeat (id, beat_at) VALUES (1, now()) ON CONFLICT (id) DO UPDATE SET beat_at = EXCLUDED.beat_at",
+
+  "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "key.converter.schemas.enable": "false",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false",
+
+  "topic.creation.default.replication.factor": "1",
+  "topic.creation.default.partitions": "3",
+  "topic.creation.default.cleanup.policy": "compact",
+
+  "producer.override.compression.type": "zstd"
+}

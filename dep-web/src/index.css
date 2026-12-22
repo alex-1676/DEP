@@ -1,0 +1,1005 @@
+/* 화면 스타일: Notion 치수·색에 맞춤
+   - 색은 아래 변수로만 쓰고, 컴퓨터가 다크 모드면 어두운 값으로 바뀐다 (Notion "시스템 설정 사용"과 같음)
+   - 편집기 안 글자 색(빨강, 파랑...)은 theme.ts 에서 */
+
+/* 한글 글자는 무조건 맑은 고딕(Windows) / Apple SD 고딕(Mac)
+   글꼴 목록에서 한글을 못 찾으면 브라우저가 굴림·돋움으로 떨어지는데,
+   굴림·돋움은 작은 크기에서 점으로 찍은 비트맵 글자라 "80년대 컴퓨터"처럼 보인다. */
+@font-face {
+  font-family: 'DEP Hangul';
+  font-weight: 100 500;
+  src: local('Malgun Gothic'), local('맑은 고딕'), local('MalgunGothic'), local('Apple SD Gothic Neo');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF;
+}
+@font-face {
+  font-family: 'DEP Hangul';
+  font-weight: 600 900;
+  src: local('Malgun Gothic Bold'), local('맑은 고딕 Bold'), local('MalgunGothicBold'), local('Malgun Gothic'),
+    local('Apple SD Gothic Neo Bold'), local('Apple SD Gothic Neo');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF;
+}
+
+:root {
+  --font: 'DEP Hangul', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica,
+    'Apple Color Emoji', Arial, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+
+  --bg: #ffffff;
+  --text: #1f1e1b;
+  --text-secondary: rgba(55, 53, 47, 0.8);
+  --text-tertiary: rgba(55, 53, 47, 0.6);
+  --sidebar-bg: #f8f8f7;
+  --sidebar-text: #1f1e1b;
+  --hover: rgba(55, 53, 47, 0.06);
+  --active: rgba(55, 53, 47, 0.08);
+  --border: rgba(55, 53, 47, 0.09);
+  --menu-bg: #ffffff;
+  --menu-shadow: 0 0 0 1px rgba(15, 15, 15, 0.05), 0 3px 6px rgba(15, 15, 15, 0.1), 0 9px 24px rgba(15, 15, 15, 0.2);
+  --error: #eb5757;
+  --table-border: #e9e9e7;
+
+  --callout-gray: #f1f1ef;
+  --callout-brown: #f4eeee;
+  --callout-orange: #fbecdd;
+  --callout-yellow: #fbf3db;
+  --callout-green: #edf3ec;
+  --callout-blue: #e7f3f8;
+  --callout-purple: #f6f3f9;
+  --callout-pink: #faf1f5;
+  --callout-red: #fdebec;
+
+  --hl-gray: #787774;
+  --hl-brown: #9f6b53;
+  --hl-orange: #d9730d;
+  --hl-yellow: #cb912f;
+  --hl-green: #448361;
+  --hl-blue: #337ea9;
+  --hl-purple: #9065b0;
+  --hl-pink: #c14c8a;
+  --hl-red: #d44c47;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191919;
+    --text: #ededed;
+    --text-secondary: rgba(255, 255, 255, 0.65);
+    --text-tertiary: rgba(255, 255, 255, 0.45);
+    --sidebar-bg: #202020;
+    --sidebar-text: #ededed;
+    --hover: rgba(255, 255, 255, 0.055);
+    --active: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.094);
+    --menu-bg: #252525;
+    --table-border: #373737;
+    --menu-shadow: 0 0 0 1px rgba(255, 255, 255, 0.094), 0 3px 6px rgba(0, 0, 0, 0.3), 0 9px 24px rgba(0, 0, 0, 0.5);
+
+    --callout-gray: #2f2f2f;
+    --callout-brown: #4a3228;
+    --callout-orange: #5c3b23;
+    --callout-yellow: #564328;
+    --callout-green: #243d30;
+    --callout-blue: #143a4e;
+    --callout-purple: #3c2d49;
+    --callout-pink: #4e2c3c;
+    --callout-red: #522e2a;
+
+    --hl-gray: #9b9b9b;
+    --hl-brown: #ba856f;
+    --hl-orange: #c77d48;
+    --hl-yellow: #ca9849;
+    --hl-green: #529e72;
+    --hl-blue: #5e87c9;
+    --hl-purple: #9d68d3;
+    --hl-pink: #d15796;
+    --hl-red: #df5452;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* ----- 전체 틀: 왼쪽 사이드바 + 오른쪽 페이지 ----- */
+.layout {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  width: 240px; /* App.tsx에서 끌어서 바꾼 폭으로 덮어씀 */
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  box-shadow: inset -1px 0 0 var(--border);
+}
+
+/* 사이드바 줄 공통 (Notion 치수): 높이 30px, 둥근 모서리 6px, 마우스 올리면 옅은 배경 */
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: background 20ms ease-in;
+}
+.tree-row:hover {
+  background: var(--hover);
+}
+.tree-row:active {
+  background: var(--active);
+}
+
+/* 맨 위: 워크스페이스 이름 + 새 페이지 */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px 0 12px;
+  flex-shrink: 0;
+}
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sidebar-text);
+}
+.workspace-icon,
+.teamspace-icon,
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: var(--active);
+  color: var(--text-secondary);
+  font-weight: 600;
+  line-height: 1;
+}
+.workspace-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+.teamspace-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.workspace-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.sidebar-icon-button:hover {
+  background: var(--hover);
+}
+
+/* 가운데: 섹션들 (넘치면 여기만 스크롤) */
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 4px 12px;
+}
+
+/* 맨 아래: 로그인한 사람 (이니셜 + 이름 + username) + 로그아웃 */
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 8px 8px 12px;
+  box-shadow: inset 0 1px 0 var(--border);
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+}
+.sidebar-user {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.sidebar-user-name,
+.sidebar-user-id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sidebar-text);
+}
+.sidebar-user-id {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.sidebar-user-logout {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sidebar-user-logout:hover {
+  background: var(--hover);
+}
+
+/* 섹션 제목 ("팀스페이스") */
+.sidebar-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+.tree-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 100ms ease, background 20ms ease-in;
+}
+.tree-row:hover .tree-actions button {
+  opacity: 1;
+}
+.tree-actions button:hover {
+  background: var(--active);
+}
+
+/* ----- 페이지 트리 (PageTree.tsx) ----- */
+.tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tree-row {
+  gap: 6px;
+  padding-right: 4px;
+}
+.tree-row.active {
+  background: var(--active);
+  color: var(--text);
+}
+
+/* 아이콘 자리: 평소엔 페이지 아이콘, 줄에 마우스를 올리면 같은 자리에 펼치기 화살표 */
+.tree-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+.tree-emoji,
+.tree-toggle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 100ms ease;
+}
+.tree-emoji {
+  font-size: 16px;
+  line-height: 1;
+}
+.tree-toggle {
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  opacity: 0;
+}
+.tree-toggle svg {
+  transition: transform 150ms ease;
+}
+.tree-toggle.open svg {
+  transform: rotate(90deg);
+}
+.tree-toggle:hover {
+  background: var(--active);
+}
+.tree-row:hover .tree-emoji {
+  opacity: 0;
+}
+.tree-row:hover .tree-toggle {
+  opacity: 1;
+}
+
+.tree-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tree-actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* 펼침/접힘 움직임: grid 행 높이 0fr ↔ 1fr 사이를 부드럽게 */
+.tree-children {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 200ms ease, opacity 150ms ease;
+}
+.tree-children.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.tree-children-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.tree-empty {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+
+/* ⋯ 메뉴가 열려 있는 동안은 버튼을 계속 보이게 */
+.tree-actions {
+  position: relative;
+  gap: 2px;
+}
+.tree-actions.menu-open button {
+  opacity: 1;
+}
+
+/* 줄 옆 작은 메뉴 (Notion 메뉴 모양: 그림자 상자, 줄 높이 28px) */
+.row-menu {
+  position: fixed; /* 위치는 PageTree.tsx가 ⋯ 버튼 좌표로 지정 */
+  z-index: 1000;
+  min-width: 180px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+  animation: menu-in 120ms ease-out;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.row-menu .row-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  opacity: 1;
+}
+.row-menu .row-menu-item:hover {
+  background: var(--hover);
+}
+.row-menu .row-menu-item.danger:hover {
+  color: var(--error);
+}
+
+/* 삭제된 페이지 화면 */
+.deleted-notice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 54px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--callout-red);
+}
+.deleted-notice-icon {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.deleted-notice-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.deleted-notice-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* 사이드바 경계 (끌어서 폭 조절) */
+.sidebar-resizer {
+  width: 4px;
+  margin-left: -2px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background 0.15s;
+}
+.sidebar-resizer:hover,
+body.resizing .sidebar-resizer {
+  background: var(--border);
+}
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* ----- 위쪽 표시줄: 경로(상위 / 하위 / 나) + 오른쪽 버튼. 스크롤해도 위에 붙어 있음 ----- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--bg);
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.crumb-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.crumb-sep {
+  margin: 0 2px;
+  color: var(--text-tertiary);
+}
+.crumb,
+.topbar-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 20ms ease-in;
+}
+.topbar-button {
+  height: 28px;
+  padding: 0 8px;
+  color: var(--text-secondary);
+}
+.crumb:hover,
+.topbar-button:hover {
+  background: var(--hover);
+}
+.crumb-icon {
+  display: inline-flex;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.crumb-label {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- 페이지: 가운데 708px 글 폭 (Notion 기본 폭) ----- */
+.content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.page {
+  /* 708px 글 폭 + 양옆 54px(블록 손잡이 자리) */
+  max-width: 816px;
+  margin: 0 auto;
+  padding: 36px 0 30vh;
+  animation: page-in 180ms ease-out;
+}
+/* 페이지를 바꿀 때 살짝 나타나기 */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 전체 너비: Notion처럼 양옆 96px 여백만 두고 꽉 채움 */
+.page.full {
+  max-width: none;
+  padding-left: 42px;
+  padding-right: 42px;
+}
+
+.title {
+  margin: 0 54px 4px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.status {
+  margin: 0 54px 24px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.empty {
+  padding: 80px 54px;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.error {
+  color: var(--error);
+  font-size: 12px;
+  margin: 0 8px 8px;
+}
+
+/* ----- 편집기 본문 (BlockNote) ----- */
+
+/* 글꼴: BlockNote는 본문에 자체 글꼴 목록(Inter...)을 쓰는데 한글 글꼴이 없어서,
+   한글이 브라우저 기본 글꼴(Windows는 굴림 등)로 나와 깨져 보였다 → 전부 Notion 글꼴 목록으로 */
+.bn-container,
+.bn-container * {
+  font-family: var(--font);
+}
+.bn-container code,
+.bn-container pre,
+.bn-container pre * {
+  font-family: 'SFMono-Regular', Menlo, Consolas, 'D2Coding', 'Malgun Gothic', monospace;
+}
+
+.bn-container .bn-editor {
+  font-size: 16px;
+  line-height: 1.5;
+  background: transparent;
+}
+
+/* 제목 크기·간격: Notion 값 (제목1 30px, 제목2 24px, 제목3 20px)
+   위 여백은 Notion 스크린샷을 같은 배율로 재서 맞춤 */
+.bn-container [data-content-type='heading'] {
+  --level: 1.875em;
+  font-weight: 600;
+  line-height: 1.3;
+  padding-top: 36px;
+  padding-bottom: 6px;
+}
+.bn-container [data-content-type='heading'][data-level='2'] {
+  --level: 1.5em;
+  padding-top: 28px;
+}
+.bn-container [data-content-type='heading'][data-level='3'] {
+  --level: 1.25em;
+  padding-top: 18px;
+}
+.bn-container [data-content-type='heading'][data-level='4'],
+.bn-container [data-content-type='heading'][data-level='5'],
+.bn-container [data-content-type='heading'][data-level='6'] {
+  --level: 1.1em;
+  padding-top: 14px;
+}
+
+/* 표: Notion 모양
+   - 칸 선: 은은한 색 (BlockNote 기본 #DDDDDD 는 어두운 화면에서 흰 줄처럼 보임)
+   - 글자 14px, 칸 안쪽 여백 7px 9px, 위쪽 정렬, 머리글 굵게(600)
+   - 칸 너비를 따로 정하지 않은 표는 페이지 폭을 칸 수만큼 똑같이 나눔 (긴 글은 줄바꿈) */
+.bn-container [data-content-type='table'] td,
+.bn-container [data-content-type='table'] th {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 7px 9px;
+  border: 1px solid var(--table-border);
+  vertical-align: top;
+  text-align: left;
+}
+.bn-container [data-content-type='table'] th {
+  font-weight: 600;
+  background: transparent;
+}
+.bn-container [data-content-type='table'] table:not(:has(col[style*='width'])) {
+  width: 100%;
+}
+
+/* BlockNote 기본 메뉴(글자 서식 툴바, 블록 메뉴) 글자도 Notion 크기로 */
+.bn-mantine .mantine-Menu-dropdown,
+.mantine-Menu-dropdown.bn-menu-dropdown {
+  border-radius: 10px;
+  box-shadow: var(--menu-shadow);
+  border: none;
+  padding: 4px;
+}
+.mantine-Menu-dropdown.bn-menu-dropdown .mantine-Menu-item {
+  min-height: 28px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+/* ----- "/" 메뉴 (SlashMenu.tsx) ----- */
+.dep-menu {
+  width: 324px;
+  max-height: min(40vh, 400px);
+  overflow-y: auto;
+  padding: 4px 0;
+  border-radius: 10px;
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.dep-menu-group {
+  padding: 8px 14px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.dep-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0 4px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dep-menu-item[aria-selected='true'],
+.dep-menu-item:hover {
+  background: var(--hover);
+}
+
+.dep-menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--text);
+}
+.dep-menu-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dep-menu-title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dep-menu-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.dep-menu-empty {
+  padding: 6px 14px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ----- 콜아웃 (Notion 💡 상자) ----- */
+.dep-callout {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 16px 16px 12px;
+  margin: 4px 0;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: var(--callout-gray);
+}
+.dep-callout[data-background='default'] {
+  background: transparent;
+  border-color: var(--border);
+}
+.dep-callout[data-background='brown'] { background: var(--callout-brown); }
+.dep-callout[data-background='orange'] { background: var(--callout-orange); }
+.dep-callout[data-background='yellow'] { background: var(--callout-yellow); }
+.dep-callout[data-background='green'] { background: var(--callout-green); }
+.dep-callout[data-background='blue'] { background: var(--callout-blue); }
+.dep-callout[data-background='purple'] { background: var(--callout-purple); }
+.dep-callout[data-background='pink'] { background: var(--callout-pink); }
+.dep-callout[data-background='red'] { background: var(--callout-red); }
+
+.dep-callout-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 20px;
+  line-height: 24px;
+  cursor: pointer;
+  user-select: none;
+}
+.dep-callout-icon:hover {
+  background: var(--hover);
+}
+.dep-callout-body {
+  flex: 1;
+  min-width: 0;
+}
+/* 상자 배경이 이미 있으므로 안쪽 첫 줄의 배경은 투명하게 */
+.dep-callout-body > .bn-block-content[data-background-color] {
+  background: transparent;
+}
+/* 콜아웃 안쪽 블록: BlockNote가 그리는 들여쓰기 세로줄·왼쪽 여백 없애기 */
+.dep-callout-body > .bn-block-group {
+  margin-left: 0;
+}
+.dep-callout-body > .bn-block-group > .bn-block-outer::before {
+  content: none !important;
+  border: none !important;
+}
+
+/* ----- ⋮⋮ 블록 메뉴 (BlockMenu.tsx) : Notion 치수 ----- */
+/* Mantine이 width: max-content 를 직접 넣어서 !important 로 덮어씀 */
+/* 하위 메뉴(전환·색)가 이 메뉴 "안"에 그려지므로 overflow(스크롤)를 주면 잘린다 → 주지 않음 */
+.bn-menu-dropdown.dep-block-menu {
+  width: 265px !important;
+  padding: 4px 0;
+  background: var(--menu-bg);
+  color: var(--text);
+}
+.bn-menu-dropdown.dep-color-menu {
+  width: 220px !important;
+}
+
+.dep-menu-search {
+  padding: 4px 8px 6px;
+}
+.dep-menu-search input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.dep-menu-search input:focus {
+  border-color: #2383e2;
+  box-shadow: 0 0 0 1px #2383e2;
+}
+.dep-menu-search input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.dep-block-menu .dep-menu-label {
+  padding: 6px 14px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.dep-block-menu .mantine-Menu-item.dep-menu-row {
+  width: calc(100% - 8px);
+  height: 28px;
+  min-height: 28px;
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+}
+.dep-block-menu .mantine-Menu-item.dep-menu-row:hover,
+.dep-block-menu .mantine-Menu-item.dep-menu-row[data-hovered] {
+  background: var(--hover);
+}
+.dep-block-menu .mantine-Menu-item.dep-danger:hover,
+.dep-block-menu .mantine-Menu-item.dep-danger[data-hovered] {
+  color: #eb5757;
+}
+.dep-block-menu .dep-menu-divider {
+  margin: 4px 0;
+  border-color: var(--border);
+}
+
+.dep-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.dep-row-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+.dep-row-label {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dep-row-right {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+.dep-type-icon {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 색 견본 (메뉴는 편집기 밖에 그려져서 BlockNote 색 변수를 못 씀 → 직접 지정) */
+.dep-swatch[data-text-color='gray'] { color: var(--hl-gray); }
+.dep-swatch[data-text-color='brown'] { color: var(--hl-brown); }
+.dep-swatch[data-text-color='orange'] { color: var(--hl-orange); }
+.dep-swatch[data-text-color='yellow'] { color: var(--hl-yellow); }
+.dep-swatch[data-text-color='green'] { color: var(--hl-green); }
+.dep-swatch[data-text-color='blue'] { color: var(--hl-blue); }
+.dep-swatch[data-text-color='purple'] { color: var(--hl-purple); }
+.dep-swatch[data-text-color='pink'] { color: var(--hl-pink); }
+.dep-swatch[data-text-color='red'] { color: var(--hl-red); }
+.dep-swatch-bg[data-background-color='gray'] { background: var(--callout-gray); }
+.dep-swatch-bg[data-background-color='brown'] { background: var(--callout-brown); }
+.dep-swatch-bg[data-background-color='orange'] { background: var(--callout-orange); }
+.dep-swatch-bg[data-background-color='yellow'] { background: var(--callout-yellow); }
+.dep-swatch-bg[data-background-color='green'] { background: var(--callout-green); }
+.dep-swatch-bg[data-background-color='blue'] { background: var(--callout-blue); }
+.dep-swatch-bg[data-background-color='purple'] { background: var(--callout-purple); }
+.dep-swatch-bg[data-background-color='pink'] { background: var(--callout-pink); }
+.dep-swatch-bg[data-background-color='red'] { background: var(--callout-red); }
+
+.dep-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ----- 서식 툴바 (Toolbar.tsx) : Notion 치수 ----- */
+.bn-toolbar {
+  gap: 1px;
+  padding: 4px;
+  border: none;
+  border-radius: 8px;
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+}
+.bn-toolbar button,
+.bn-toolbar .mantine-Button-root,
+.bn-toolbar .mantine-Menu-target {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+.bn-toolbar svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 로그인 확인 중 / 로그인 실패 화면 */
+.login-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100vh;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* 로그인 서버 장애 안내 (페이지 위 노란 띠) */
+.auth-banner {
+  padding: 8px 16px;
+  background: #fff4e5;
+  color: #8a5300;
+  font-size: 13px;
+  border-bottom: 1px solid #f5d9b0;
+}
